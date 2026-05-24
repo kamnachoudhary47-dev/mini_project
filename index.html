@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weather App</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body{
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+    }
+
+    .weather-container{
+      background:white;
+      padding:30px;
+      width:350px;
+      border-radius:20px;
+      text-align:center;
+      box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    h1{
+      margin-bottom:20px;
+      color:#333;
+    }
+
+    input{
+      width:100%;
+      padding:12px;
+      border:2px solid #ddd;
+      border-radius:10px;
+      font-size:16px;
+      outline:none;
+      margin-bottom:15px;
+    }
+
+    button{
+      width:100%;
+      padding:12px;
+      border:none;
+      border-radius:10px;
+      background:#007bff;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    button:hover{
+      background:#0056b3;
+    }
+
+    .result{
+      margin-top:20px;
+    }
+
+    .city{
+      font-size:24px;
+      font-weight:bold;
+      color:#333;
+    }
+
+    .temp{
+      font-size:40px;
+      margin:10px 0;
+      color:#007bff;
+    }
+
+    .condition{
+      font-size:18px;
+      color:#666;
+    }
+
+    .error{
+      color:red;
+      margin-top:15px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="weather-container">
+    <h1>Weather App</h1>
+
+    <input type="text" id="cityInput" placeholder="Enter city name">
+
+    <button onclick="getWeather()">Get Weather</button>
+
+    <div class="result" id="weatherResult"></div>
+  </div>
+
+  <script>
+    async function getWeather() {
+
+      const city = document.getElementById("cityInput").value;
+
+      const result = document.getElementById("weatherResult");
+
+      if(city === ""){
+        result.innerHTML = `<p class="error">Please enter a city name</p>`;
+        return;
+      }
+
+      const apiUrl = `http://api.weatherapi.com/v1/current.json?key=41b77514e34c4751ab435926262405&q=${city}&aqi=yes`;
+
+      try{
+
+        const response = await fetch(apiUrl);
+
+        const data = await response.json();
+
+        if(data.error){
+          result.innerHTML = `<p class="error">${data.error.message}</p>`;
+          return;
+        }
+
+        result.innerHTML = `
+          <div class="city">${data.location.name}, ${data.location.country}</div>
+
+          <div class="temp">${data.current.temp_c}°C</div>
+
+          <div class="condition">${data.current.condition.text}</div>
+        `;
+
+      }
+      catch(error){
+        result.innerHTML = `<p class="error">Something went wrong</p>`;
+      }
+    }
+  </script>
+
+</body>
+</html>
